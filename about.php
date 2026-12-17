@@ -93,6 +93,12 @@ if ($_GET['op']==""){
 }elseif($_GET['op']=="setup"){
 	addnav("Über LoGD","about.php");
 	addnav("Modifikationen","about.php?op=modifications");
+	// Diese Zusatzwerte sind nur fuer die Anzeige hier gedacht und stehen nicht in der Einstellungs-Tabelle.
+	$settings['about_daylength'] = round(($dayduration/60/60),0)." Stunden";
+	$settings['about_serverclock'] = date("Y-m-d h:i:s a");
+	$settings['about_lastnewday'] = date("h:i:s a",strtotime(date("r")."-$realsecssofartoday seconds"));
+	$settings['about_gametime'] = getgametime();
+	$settings['about_nextnewday'] = date("h:i:s a",strtotime(date("r")."+$realsecstotomorrow seconds"))." (".date("H\\h i\\m s\\s",strtotime("1980-01-01 00:00:00 + $realsecstotomorrow seconds")).")";
 	$setup = array(
 		"Spieleinstellungen,title",
 		"pvp"=>"Spieler gegen Spieler erlaubt,viewonly",
@@ -143,11 +149,11 @@ if ($_GET['op']==""){
 		"LOGINTIMEOUT"=>"Sekunden Inaktivität bis zum automatischen Logout,viewonly",
 	
 		"Nützliche Infos,title",
-		"Tageslänge: ".round(($dayduration/60/60),0)." Stunden,viewonly",
-		"aktuelle Serveruhrzeit: ".date("Y-m-d h:i:s a").",viewonly",
-		"Letzter neuer Tag: ".date("h:i:s a",strtotime(date("r")."-$realsecssofartoday seconds")).",viewonly",
-		"aktuelle Spielzeit: ".getgametime().",viewonly",
-		"Nächster neuer Tag: ".date("h:i:s a",strtotime(date("r")."+$realsecstotomorrow seconds"))." (".date("H\\h i\\m s\\s",strtotime("1980-01-01 00:00:00 + $realsecstotomorrow seconds"))."),viewonly",
+		"about_daylength"=>"Tageslänge,viewonly",
+		"about_serverclock"=>"Aktuelle Serveruhrzeit,viewonly",
+		"about_lastnewday"=>"Letzter neuer Tag,viewonly",
+		"about_gametime"=>"Aktuelle Spielzeit,viewonly",
+		"about_nextnewday"=>"Nächster neuer Tag,viewonly",
 		"weather"=>"Heutiges Wetter:,viewonly"
 		);
 	

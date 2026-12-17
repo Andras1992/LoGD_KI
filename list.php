@@ -25,13 +25,22 @@ $row = db_fetch_assoc($result);
 $totalplayers = $row['c'];
 
 $searchParams=array(); // Suchwerte bleiben getrennt vom SQL-Befehl.
+// Die Liste startet auf Seite 1, auch wenn noch keine Seitennummer in der URL steht.
+if (!isset($_GET['page'])) $_GET['page'] = '';
+// Diese Startwerte werden auch beim Suchen gebraucht, wenn die normale Seitennavigation übersprungen wird.
+$pageoffset = 0;
+$from = 1;
+$to = min($playersperpage,$totalplayers);
+$limit = " LIMIT 0,$playersperpage ";
+// Bei einem direkten Suchaufruf ohne Formularfeld bleibt der Suchtext leer.
+$searchName = (isset($_POST['name']) && is_string($_POST['name'])) ? $_POST['name'] : '';
 if ($_GET['op']=="search"){
 	$search="%";
-	for ($x=0;$x<strlen($_POST['name']);$x++){
-		$search .= substr($_POST['name'],$x,1)."%";
+	for ($x=0;$x<strlen($searchName);$x++){
+		$search .= substr($searchName,$x,1)."%";
 	}
 	$search=" AND name LIKE ? "; // Der Name wird als sicherer Suchwert eingesetzt.
-	$searchParams[]= "%".rawurldecode(db_unquote_legacy_input($_POST["name"] ?? ""))."%";
+	$searchParams[]= "%".rawurldecode(db_unquote_legacy_input($searchName))."%";
 }else{
 	$pageoffset = (int)$_GET['page'];
 	if ($pageoffset>0) $pageoffset--;

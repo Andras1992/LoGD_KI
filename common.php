@@ -8,8 +8,8 @@ require_once "anticheat.php";
 // Alte Spielseiten erwarten diese Namen; sie zeigen auf dieselben Eingaben wie $_GET und $_POST.
 $HTTP_GET_VARS =& $_GET;
 $HTTP_POST_VARS =& $_POST;
-// Beim ersten Seitenaufruf sind Aktion, Nebenaktion, Kampfskill und Seitenzahl noch leer.
-foreach (array('op' => '', 'op1' => '', 'op2' => '', 'skill' => '', 'action' => '', 'act' => '', 'limit' => '') as $requestKey => $emptyValue) {
+// Optionale URL-Werte wie Aktion, Seitenzahl und Suche starten leer.
+foreach (array('op' => '', 'op1' => '', 'op2' => '', 'skill' => '', 'action' => '', 'act' => '', 'limit' => '', 'search' => '') as $requestKey => $emptyValue) {
 	if (!isset($_GET[$requestKey])) $_GET[$requestKey] = $emptyValue;
 }
 
@@ -961,7 +961,9 @@ function showform($layout,$row,$nosave=false){
 			$output.="<input type='hidden' name='$key' value=\"".HTMLEntities($row[$key])."\">".HTMLEntities($row[$key]);
 			break;
 		case "viewonly":
-			output(dump_item($row[$key]), true);
+			// Manche Anzeigezeilen haben keinen Datenbankwert; dann zeigen wir einfach leeren Text.
+			$displayValue = isset($row[$key]) ? $row[$key] : '';
+			output(dump_item($displayValue), true);
 //			output(str_replace("{","<blockquote>{",str_replace("}","}</blockquote>",HTMLEntities(preg_replace("'(b:[[:digit:]]+;)'","\\1`n",$row[$key])))),true);
 			break;
 		case "int":
@@ -1387,7 +1389,14 @@ function output_array($array,$prefix=""){
 function dump_item($item){
 	$output = "";
 	if (is_array($item)) $temp = $item;
-	else $temp = unserialize($item);
+	else {
+		// Nur gespeicherte Arrays werden entpackt; normale Texte und Zahlen bleiben unverändert.
+		$temp = null;
+		if (is_string($item) && preg_match('/^a:[0-9]+:\\{/', $item)) {
+			// Fehlerhafte alte Einträge bleiben als Text sichtbar, lösen aber keine Notice aus.
+			$temp = @unserialize($item, array('allowed_classes' => false));
+		}
+	}
 	if (is_array($temp)) {
 		$output .= "array(" . count($temp) . ") {<blockquote>";
 		foreach ($temp as $key => $val) {

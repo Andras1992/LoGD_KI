@@ -32,6 +32,10 @@
 require_once("common.php");
 
 // Ohne gestarteten Kampf bleibt diese Seite bei ihrer normalen Anzeige.
+// Ein Einbruchskampf beginnt nur, wenn ein Kampfzweig ihn ausdruecklich startet.
+$fight = false;
+// Beim normalen Aufruf wurde noch kein Suchformular abgeschickt.
+if (!isset($_POST['search'])) $_POST['search'] = '';
 $battle = false;
 addcommentary();
 checkday();
