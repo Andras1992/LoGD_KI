@@ -415,7 +415,9 @@ function fightnav($allowspecial=true, $allowflee=true){
 		if (db_num_rows($result)>0) addnav("Zauber");
 		for ($i=0;$i<db_num_rows($result);$i++){
   			$row = db_fetch_assoc($result);
-			$spellbuff=unserialize($row['buff']);
+			// Alte Zauberdaten koennen unvollstaendig sein. Nur lesbare Wirkungen als Auswahl anzeigen.
+			$spellbuff = @unserialize($row['buff'], array('allowed_classes' => false));
+			if (!is_array($spellbuff) || !isset($spellbuff['name'])) continue;
 			addnav("`v$spellbuff[name] `0(".$row['value1']."x)","$script?op=fight&skill=zauber&itemid=$row[id]");
 		}
 // end spells

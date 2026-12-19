@@ -18,9 +18,16 @@ if (!isset($session)) exit();
 if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="search"){
 	$result = db_query("SELECT name,sex FROM accounts WHERE alive=0 ORDER BY rand(".e_rand().") LIMIT 1");
 	$row2 = db_fetch_assoc($result);
-	$tname = $row2['name'];
+	// Wenn noch niemand gestorben ist, liefert die Suche keinen Datensatz; dann verwenden wir einen neutralen Namen.
+	if (is_array($row2)) {
+		$tname = $row2['name'];
+		$deadPlayerSex = $row2['sex'];
+	} else {
+		$tname = "einem unbekannten Abenteurer";
+		$deadPlayerSex = 0;
+	}
 	output("`GDu stoplerst über etwas. Es sind die skelettierten Überreste dessen, was einst ein Abenteuer wie du gewesen sein könnte. Tatsächlich deutes vieles darauf hin, dass dies die Überreste von `%$tname`G sind.");
-	output("Die sterblichen Überreste scheinen unberührt und was immer ".($row2['sex']?"sie":"er")." für Schätze dabei gehabt haben mag, könnte immer noch dort sein. ");
+	output("Die sterblichen Überreste scheinen unberührt und was immer ".($deadPlayerSex?"sie":"er")." für Schätze dabei gehabt haben mag, könnte immer noch dort sein. ");
 	output("`n`nWas wirst du tun?`n`n");
 	addnav("Nach Reichtümern suchen","forest.php?op=desecrate");
 	addnav("Die Leiche in Ruhe lassen","forest.php?op=leave");

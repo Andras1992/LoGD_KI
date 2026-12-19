@@ -46,15 +46,16 @@ db_query_params($sql,array(db_unquote_legacy_input($_POST['meldung'])));
 	if ($session['user']['superuser']){
 		addnav("Neuer Tag","newday.php");
 	}
-	$offset = (int)$HTTP_GET_VARS['offset'];
+	// Ohne Offset zeigen wir die heutigen News; ungueltige Werte werden wie 0 behandelt.
+	$offset = (isset($_GET['offset']) && is_scalar($_GET['offset'])) ? max(0, (int)$_GET['offset']) : 0;
 	$timestamp=strtotime((0-$offset)." days");
 	$sql = "SELECT count(newsid) AS c FROM news WHERE newsdate='".date("Y-m-d",$timestamp)."'";
 	$result = db_query($sql);
 	$row = db_fetch_assoc($result);
 	$totaltoday=$row['c'];
-	$pageoffset = (int)$_GET['page'];
-	if ($pageoffset>0) $pageoffset--;
-	$pageoffset*=$newsperpage;
+	// Seitenzahlen beginnen bei 1; fehlt die Zahl, starten wir automatisch auf der ersten Seite.
+	$requestedPage = (isset($_GET['page']) && is_scalar($_GET['page'])) ? (int)$_GET['page'] : 1;
+	$pageoffset = max(0, $requestedPage - 1) * $newsperpage;
 	$sql = "SELECT * FROM news WHERE newsdate='".date("Y-m-d",$timestamp)."' ORDER BY newsid DESC LIMIT $pageoffset,$newsperpage";
 	$result = db_query($sql) or die(db_error(LINK));
 	$date=date("D, M j, Y",$timestamp);

@@ -11,11 +11,13 @@ checkday();
 page_header("MightyE's Waffenladen");
 output("`c`b`&MightyE's Waffen`0`b`c");
 $tradeinvalue = round(($session['user']['weaponvalue']*.75),0);
+// Alte Konten haben eventuell noch kein eigenes gender-Feld; dann nutzen wir den vorhandenen sex-Wert.
+$playerGender = isset($session['user']['gender']) ? $session['user']['gender'] : ($session['user']['sex'] ?? 0);
 if ($HTTP_GET_VARS['op']==""){
   output("`!MightyE `7steht hinter einem Ladentisch und scheint dir nur wenig Interesse entgegen zu bringen, als du eintrittst. ");
 	output("Aus Erfahrung weißt du aber, dass er jede deiner Bewegungen misstrauisch beobachtet. Er mag ein bescheidener ");
 	output("Waffenhändler sein, aber er trägt immer noch die Grazie eines Mannes in sich, der seine Waffen gebraucht hat, ");
-	output("um stärkere ".($session['user']['gender']?"Frauen":"Männer")." als dich zu töten.`n`n");
+	output("um stärkere ".($playerGender?"Frauen":"Männer")." als dich zu töten.`n`n");
 	output("Der massive Griff eines Claymore ragt hinter seiner Schulter hervor, dessen Schimmer im Licht der Fackeln ");
 	output("viel heller wirkt, als seine Glatze, die er mehr zum strategischen Vorteil rasiert hält, ");
 	output("obwohl auch die Natur bereits auf einem bestimmten Level der Kahlköpfigkeit besteht. ");

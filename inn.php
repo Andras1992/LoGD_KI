@@ -3,6 +3,10 @@
 // 15082004
 
 require_once "common.php";
+// Beim ersten Besuch der Violet-Seite wurde noch keine Flirt-Aktion ausgewaehlt.
+$flirtChoice = (isset($HTTP_GET_VARS['flirt']) && is_string($HTTP_GET_VARS['flirt'])) ? $HTTP_GET_VARS['flirt'] : '';
+// Ohne Unteraktion zeigt die Schenke zuerst ihre normalen Auswahlmoeglichkeiten.
+$innSubop = (isset($HTTP_GET_VARS['subop']) && is_string($HTTP_GET_VARS['subop'])) ? $HTTP_GET_VARS['subop'] : '';
 addcommentary();
 checkday();
 
@@ -270,7 +274,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 						output("`n`n`^Du erhältst einen Charmepunkt!");
 					}
 					$session['user']['seenlover']=1;
-				  } elseif ($HTTP_GET_VARS['flirt']==""){
+				  } elseif ($flirtChoice==""){
 						output("Du starrst verträumt durch den Raum auf `5Violet`0, die sich über einen Tisch beugt, ");
 						output("um einem Gast einen Drink zu servieren. Dabei zeigt sie vielleicht etwas mehr Haut als ");
 						output("nötig, aber du fühlst absolut keinen Drang danach, ihr das vorzuhalten.");
@@ -285,7 +289,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 					}else{
 					  $c = $session['user']['charm'];
 						$session['user']['seenlover']=1;
-					  switch($HTTP_GET_VARS['flirt']){
+					  switch($flirtChoice){
 						  case 1:
 							  if (e_rand($c,2)>=2){
 								  output("Du zwinkerst `5Violet`0 zu und sie gibt dir ein warmes Lächeln zurück.");
@@ -441,7 +445,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 			Completely seduce the bard
 			Marry him
 			*/
-      if ($HTTP_GET_VARS['subop']=="" && $HTTP_GET_VARS['flirt']==""){
+      if ($innSubop=="" && $flirtChoice==""){
         output("Seth schaut dich erwartungsvoll an.");
         addnav("Fordere Seth auf, dich zu unterhalten","inn.php?op=seth&subop=hear");
         if ($session['user']['sex']==1){
@@ -525,7 +529,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 				}
 				output("`0\"");
 			}
-      if ($HTTP_GET_VARS['subop']=="hear"){
+      if ($innSubop=="hear"){
         //$session[user][seenbard]=0;
         if($session['user']['seenbard']){
           output("Seth räuspert sich und trinkt einen Schluck Wasser. \"Tut mir Leid, mein Hals ist einfach zu trocken.\"");
@@ -674,7 +678,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
           }
         }
       }
-			if ($session['user']['sex']==1 && $HTTP_GET_VARS['flirt']<>""){
+			if ($session['user']['sex']==1 && $flirtChoice<>""){
 			  //$session[user][seenlover]=0;
 			  if ($session['user']['seenlover']==0){
 			  	  if ($session['user']['marriedto']==4294967295){
@@ -704,11 +708,11 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 					  output("`n`n`^Du erhältst einen Charmepunkt!");
 					}
 				    $session['user']['seenlover']=1;
-				  } elseif ($HTTP_GET_VARS['flirt']==""){
+				  } elseif ($flirtChoice==""){
 					}else{
 					  $c = $session['user']['charm'];
 						$session['user']['seenlover']=1;
-					  switch($HTTP_GET_VARS['flirt']){
+					  switch($flirtChoice){
 						  case 1:
 							  if (e_rand($c,2)>=2){
 								  output("Seth grinst ein breites Grinsen. Hach, ist dieses Grübchen in seinem Kinn nicht süß??");
@@ -983,8 +987,10 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 				$g1 = $session['user']['level']*10;
 				$g2 = $session['user']['level']*50;
 				$g3 = $session['user']['level']*100;
+				// Beim ersten Aufruf gibt es noch keine Bestechungsart; dann zeigt Cedrik die Auswahl an.
+				$bribeType = (isset($HTTP_GET_VARS['type']) && is_string($HTTP_GET_VARS['type'])) ? $HTTP_GET_VARS['type'] : '';
 				$session['user']['reputation']--;
-				if ($HTTP_GET_VARS['type']==""){
+				if ($bribeType==""){
 					output("Wie viel willst du ihm anbieten?");
 					addnav("1 Edelstein","inn.php?op=bartender&act=bribe&type=gem&amt=1");
 					addnav("2 Edelsteine","inn.php?op=bartender&act=bribe&type=gem&amt=2");
@@ -993,7 +999,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 					addnav("$g2 Gold","inn.php?op=bartender&act=bribe&type=gold&amt=$g2");
 					addnav("$g3 Gold","inn.php?op=bartender&act=bribe&type=gold&amt=$g3");
 				}else{
-				  if ($HTTP_GET_VARS['type']=="gem"){
+				  if ($bribeType=="gem"){
 						if ($session['user']['gems']<$_GET['amt']){
 							$try=false;
 							output("Du hast keine {$_GET['amt']} Edelsteine!");
@@ -1025,7 +1031,7 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 							addnav("Spezialgebiet wechseln","inn.php?op=bartender&act=specialty");
 						}else{
 							output("Cedrik fängt an, die Oberfläche der Theke zu wischen, was eigentlich schon vor langer Zeit wieder einmal nötig gewesen wäre.  ");
-							output("Als er damit fertig ist, ".($HTTP_GET_VARS['type']=="gem"?($HTTP_GET_VARS['amt']>0?"sind deine Edelsteine":"ist dein Edelstein"):"ist dein Gold"));
+							output("Als er damit fertig ist, ".($bribeType=="gem"?($HTTP_GET_VARS['amt']>0?"sind deine Edelsteine":"ist dein Edelstein"):"ist dein Gold"));
 							output(" verschwunden. Du fragst wegen deinem Verlust nach, aber Cedrik starrt dich nur mit leerem Blick an.");
 						}
 					}else{

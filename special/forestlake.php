@@ -19,7 +19,9 @@ if (!isset($session)) exit();
 
 // Einstellungen ...............................................................
 $accountallowed = FALSE; // Muß auf FALSE stehen... wird später automatisch berechnet.
-if ($_GET['ziel']=="forestlake") {
+// Die Seite kann auch ohne Zielangabe aufgerufen werden; dann gilt der normale Waldweg.
+$requestedDestination = (isset($_GET['ziel']) && is_string($_GET['ziel'])) ? $_GET['ziel'] : '';
+if ($requestedDestination=="forestlake") {
 	$allowtovillage = TRUE;
 	$allowtoforest  = FALSE;
 }else{
@@ -31,6 +33,7 @@ $forestlakedebugoutput = FAlSE;
 
 // Daten des Partners aus Datenbank suchen......................................
 $lover = "";
+$row = array(); // Ohne gefundenen Ehepartner bleiben die Partnerdaten leer.
 $loverID = $session['user']['marriedto'];
 $loverHorse = "Pferd";
 $loverHorseID = 0;
@@ -49,7 +52,8 @@ if ($session['user']['marriedto']>0){
   	}
 }
 if ($loverID==4294967295) { if ($session['user']['sex']==0) { $lover = "Violet"; } else { $lover = "Seth"; } }
-if ($row['charisma']==4294967295 && $row['marriedto']!=$session['user']['acctid']) $loverID=0;
+// Nur ein wirklich gefundener Partner kann diese Ehebedingung ausloesen.
+if (isset($row['charisma']) && $row['charisma']==4294967295 && $row['marriedto']!=$session['user']['acctid']) $loverID=0;
 
 
 if (strcmp($session['user']['acctid'],$session['user']['marriedto'])<0){
