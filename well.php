@@ -42,12 +42,13 @@ if (db_num_rows($result) > 0) {
 }
 
 // Schlüssel wegwerfen
-if ($_GET['op']=='throwkey' && !isset($_GET['comscroll']) && $_POST['section']=="") {
+// Ohne abgeschicktes Kommentarfeld ist section leer; dann kann eine Brunnenaktion beginnen.
+if ($_GET['op']=='throwkey' && !isset($_GET['comscroll']) && ($_POST['section'] ?? '')=="") {
 	output('`@Du wirfst den Schlüssel für `^'.$throwname.'`@ in den Brunnen und wartest lange auf das Platschen.`nDer Brunnen muss sehr tief sein.');
 	// Beim Wegwerfen werden Schluesselart, Spieler-ID und Hausnummer als Daten uebergeben.
 	$sql = "UPDATE items SET owner=0 WHERE class=? AND owner=? AND value1=?";
 	 db_query_params($sql, array("Schlüssel", (int)$session['user']['acctid'], (int)db_unquote_legacy_input($_GET['house']))) or die(db_error(LINK));
-}elseif ($_GET['op']=="throwgold" && !isset($_GET['comscroll']) && $_POST['section']==""){
+}elseif ($_GET['op']=="throwgold" && !isset($_GET['comscroll']) && ($_POST['section'] ?? '')==""){
 	output("`@Du wirfst eines deiner Goldstücke hinein und zählst die Sekunden bis zum Platsch. Nach `^".(e_rand(1,10)/2)."`@ Sekunden hörst du es.");
 	$session['user']['gold']--;
 }

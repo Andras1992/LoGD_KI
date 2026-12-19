@@ -58,7 +58,8 @@ if ($_GET['op']==""){
 	$petitionExpiry=date("Y-m-d H:i:s",strtotime("-7 days"));
 	$sql = "DELETE FROM petitions WHERE status=2 AND date<?";
 	db_query_params($sql,array($petitionExpiry));
-	if ($_GET['setstat']!=""){
+	// Ohne Statusauswahl wird nichts geändert. Die Zahl 0 bedeutet ausdrücklich „Ungelesen“.
+	if (isset($_GET['setstat']) && $_GET['setstat'] !== '' && isset($_GET['id'])){
 		// Status und Petitionsnummer werden als Zahlen gebunden.
 		$sql = "UPDATE petitions SET status=? WHERE petitionid=?";
 		db_query_params($sql,array((int)$_GET['setstat'],(int)$_GET['id']));

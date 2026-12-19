@@ -173,7 +173,8 @@ $session['needtoviewmotd']=false;
 	$sql = "SELECT motddate FROM motd ORDER BY motditem DESC LIMIT 1";
 	$result = db_query($sql);
 	$row = db_fetch_assoc($result);
-	$session['user']['lastmotd']=$row['motddate'];
+// Gibt es noch keine Nachricht, merken wir uns ein Datum vor dem ersten Eintrag.
+$session['user']['lastmotd']=isset($row['motddate']) ? $row['motddate'] : '1970-01-01 00:00:00';
 
 popup_footer();
 ?>

@@ -211,9 +211,13 @@ $result = db_query_params($sql,array("M".chr(195).chr(182)."bel",(int)db_unquote
 	addnav("Zurück zum Dorf","village.php");
 }else if ($_GET['op']=="einbruch"){
 	$searchParams=array(); // Haus-Suchwerte werden sicher getrennt vom SQL-Befehl gesammelt.
-	if (!$_GET['id']){
-		if ($_POST['search']>"" || $_GET['search']>""){
-			if ($_GET['search']>"") $_POST['search']=$_GET['search'];
+	// Ohne Hausnummer wurde noch kein Haus ausgewählt. Dann zeigen wir die Suchliste.
+	if (empty($_GET['id'])){
+		// Die Suche kann aus dem Formular oder aus einem Seitenlink kommen. Ohne Eingabe bleibt sie leer.
+		$searchInput = (isset($_GET['search']) && is_string($_GET['search'])) ? $_GET['search'] : '';
+		if ($searchInput === '' && isset($_POST['search']) && is_string($_POST['search'])) $searchInput = $_POST['search'];
+		$_POST['search'] = $searchInput;
+		if ($searchInput !== ''){
 			if (strcspn($_POST['search'],"0123456789")<=1){
 				$search="houseid=? AND "; // Hausnummer bleibt ein Datenwert statt SQL-Text.
 				$searchParams[]=(int)db_unquote_legacy_input($_POST["search"]);
@@ -229,7 +233,8 @@ $result = db_query_params($sql,array("M".chr(195).chr(182)."bel",(int)db_unquote
 			$search="";
 		}
 		$ppp=25; // Player Per Page to display
-		if (!$_GET['limit']){
+		// Ohne Seitenzahl beginnt die Suchliste auf der ersten Seite.
+		if (empty($_GET['limit'])){
 			$page=0;
 		}else{
 			$page=(int)$_GET['limit'];
@@ -417,9 +422,11 @@ $result2 = db_query_params($sql,array((int)$session['user']['acctid'],"Schl".chr
 		output("`@Du hast bereits ein Haus und brauchst kein zweites. Wenn du ein anderes Haus haben willst, musst du erst aus deinem jetzigen Zuhause ausziehen.");
 	} else
 */
-	 if (!$_GET['id']){
+	 // Ohne Hausnummer zeigen wir zuerst die Verkaufsliste an.
+	 if (empty($_GET['id'])){
 		$ppp=10; // Player Per Page to display
-		if (!$_GET['limit']){
+		// Beim ersten Aufruf gibt es noch keine Seitennummer.
+		if (empty($_GET['limit'])){
 			$page=0;
 		}else{
 			$page=(int)$_GET['limit'];

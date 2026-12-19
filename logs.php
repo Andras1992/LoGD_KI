@@ -22,7 +22,8 @@ page_header("Logs und Mail");
 if ($_GET['op']=="mail"){
 	if ($_GET['in']){
 		$ppp=25; // Player Per Page to display
-		if (!$_GET['limit']){
+		// Ohne Seitenzahl beginnt die Mail-Liste auf Seite 0.
+		if (empty($_GET['limit'])){
 			$page=0;
 		}else{
 			$page=max(0,(int)$_GET['limit']);
@@ -68,7 +69,8 @@ if ($_GET['op']=="mail"){
 		if (!$_GET['subop']) $_GET['subop']="system";
 		$sort="sent";
 		$ppp=25; // Player Per Page to display
-		if (!$_GET['limit']){
+		// Ohne Seitenzahl beginnt die Mail-Liste auf Seite 0.
+		if (empty($_GET['limit'])){
 			$page=0;
 		}else{
 			$page=max(0,(int)$_GET['limit']);
@@ -77,7 +79,8 @@ if ($_GET['op']=="mail"){
 		$limit="".($page*$ppp).",".($ppp+1);
 		$sort="sent";
 		if ($_GET['order']) $sort=$_GET['order'];
-		output("`qYe Olde Mail (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).") -- ".($_GET['subop']=="all"?"Private Mails":"Systemnachrichten")."`0`n`n");
+		// Fuer die Anzeige rechnen wir mit der bereits in eine Zahl umgewandelten Seitenzahl.
+		output("`qYe Olde Mail (".($page*$ppp)."-".($page*$ppp+$ppp).") -- ".($_GET['subop']=="all"?"Private Mails":"Systemnachrichten")."`0`n`n");
 		//addnav($_GET[subop]=="system"?"Normale Nachrichten":"Systemnachrichten","logs.php?op=mail&subop=".($_GET[subop]=="system"?"all":"system")."&order=$_GET[order]&limit=$_GET[limit]"); // ist möglicherweise nicht erlaubt
 		// Nur diese drei Spalten sind als Sortierung fuer die Mailliste erlaubt.
 		$sort = in_array($sort, array("sent","msgfrom","msgto"), true) ? $sort : "sent";

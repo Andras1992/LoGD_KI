@@ -463,8 +463,11 @@ if (count($session['user']['dragonpoints'])<$session['user']['dragonkills'] && $
 		for ($i=0;$i<db_num_rows($result);$i++){
 		  	$row = db_fetch_assoc($result);
 			if (strlen($row['buff'])>8){
-				$row['buff']=unserialize($row['buff']);
-				if ($row['class']!='Zauber') $session['bufflist'][$row['buff']['name']]=$row['buff'];
+				// Alte Gegenstaende koennen unlesbare Wirkungsdaten enthalten. Dann laden wir keine Wirkung.
+				$itemBuff = @unserialize($row['buff'], array('allowed_classes' => false));
+				if ($row['class']!='Zauber' && is_array($itemBuff) && isset($itemBuff['name'])) {
+					$session['bufflist'][$itemBuff['name']] = $itemBuff;
+				}
 				if ($row['class']=='Fluch') output("`n`G$row[name]`G nagt an dir.");
 				if ($row['class']=='Geschenk') output("`n`1$row[name]`1: $row[description]");
 			}
