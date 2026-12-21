@@ -8,7 +8,7 @@ $HTTP_GET_VARS =& $_GET;
 // Ohne Aktion wird die normale Heilhuette angezeigt.
 if (!isset($_GET['op'])) $_GET['op'] = "";
 // Kontoeinstellungen koennen fehlen oder unlesbar sein; dann gelten leere Zusatzoptionen.
-$config = @unserialize($session['user']['donationconfig']);
+$config = readStoredArray($session['user']['donationconfig'] ?? '');
 if (!is_array($config)) $config = array();
 // empty() prueft sicher, ob Golinda freigeschaltet ist; ohne Eintrag bleibt sie gesperrt.
 $golinda = !empty($config["healer"]) || $session['user']['acctid']==getsetting("hasegg",0);

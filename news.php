@@ -20,7 +20,8 @@ if ($session['user']['slainby']!=""){
 		output("[Admin] Meldung manuell eingeben? <input name='meldung' size='40'> ",true);
 		output("<input type='submit' class='button' value='Eintragen'>`n`n",true);
 		addnav("","news.php");
-		if ($_POST['meldung']){
+		// Beim ersten Aufruf ist noch keine Meldung abgeschickt worden.
+		if (isset($_POST['meldung']) && is_string($_POST['meldung']) && $_POST['meldung'] !== ''){
 $sql = "INSERT INTO news(newstext,newsdate,accountid) VALUES (?,NOW(),0)"; // Der News-Text wird als Datenwert gebunden, auch wenn er Anfuehrungszeichen enthaelt.
 db_query_params($sql,array(db_unquote_legacy_input($_POST['meldung'])));
 			$_POST['meldung']="";

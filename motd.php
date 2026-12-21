@@ -15,7 +15,10 @@ function pollitem($id,$subject,$body){
 	$result = db_query($sql);
 	$row = db_fetch_assoc($result);
 	$choice = $row['choice'];
-	$body = unserialize($body);
+	// Alte Umfragen koennen einen unlesbaren Text oder fehlende Antwortoptionen haben.
+	$body = readStoredArray($body);
+	$body += array('body'=>'', 'opt'=>array());
+	if (!is_array($body['opt'])) $body['opt']=array();
 	if ($row['c']==0 && 0){
 		output("<form action='motd.php?op=vote' method='POST'>",true);
 		output("<input type='hidden' name='motditem' value='$id'>",true);
@@ -48,10 +51,12 @@ function pollitem($id,$subject,$body){
 		foreach ($body['opt'] as $key => $val) {
 			if (trim($val)!=""){
 				if ($totalanswers<=0) $totalanswers=1;
-				$percent = round($choices[$key] / $totalanswers * 100,1);
+				// Eine Antwort ohne Stimmen steht noch nicht in der Ergebnisliste.
+				$choiceCount = $choices[$key] ?? 0;
+				$percent = round($choiceCount / $totalanswers * 100,1);
 				output("`n<input type='radio' name='choice' value='$key'".($choice==$key?" checked":"").">",true);
-				output(stripslashes($val)." (".(int)$choices[$key]." - $percent%)");
-				if ($maxitem==0){ $width=1; } else { $width = round(($choices[$key]/$maxitem) * 400,0); }
+				output(stripslashes($val)." (".(int)$choiceCount." - $percent%)");
+				if ($maxitem==0){ $width=1; } else { $width = round(($choiceCount/$maxitem) * 400,0); }
 				$width = max($width,1);
 				output("`n<img src='images/rule.gif' width='$width' height='2' alt='$percent'>",true);
 				//output(stripslashes($val)."`n");

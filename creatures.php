@@ -56,7 +56,8 @@ page_header("Creature Editor");
 if ($session['user']['superuser'] >= 2){
 	addnav("G?Zurück zur Grotte","superuser.php");
 	addnav("W?Zurück zum Weltlichen","village.php");
-	if ($HTTP_POST_VARS['save']<>""){
+	// Beim Öffnen des Editors wurde noch nichts gespeichert. Erst das Formular startet das Speichern.
+	if (isset($HTTP_POST_VARS['save']) && $HTTP_POST_VARS['save'] !== ''){
 		// Ein fehlender Ort wird als Anfangswert gesetzt, damit neue Formulare ohne Ortsauswahl funktionieren.
 		if (!isset($HTTP_POST_VARS['location'])) $HTTP_POST_VARS['location']=0;
 		$creatureLevel=(int)$HTTP_POST_VARS['creaturelevel'];

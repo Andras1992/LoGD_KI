@@ -67,7 +67,9 @@ if ($_GET['op']==""){
 			$gemcost = $repaygems-$mount['mountcostgems'];
 			$session['user']['gems']+=$gemcost;
 			debuglog(($goldcost <= 0?"spent ":"gained ") . abs($goldcost) . " gold and " . ($gemcost <= 0?"spent ":"gained ") . abs($gemcost) . " gems trading for a new mount");
-			$session['bufflist']['mount']=unserialize($mount['mountbuff']);
+			// Nur lesbare Reittiereffekte in die Effektliste aufnehmen.
+			$mountBuff=readStoredArray($mount['mountbuff'] ?? '');
+			if ($mountBuff) $session['bufflist']['mount']=$mountBuff;
 			// Recalculate so the selling stuff works right
 			$playermount = getmount($mount['mountid']);
 			$repaygold = round($playermount['mountcostgold']*2/3,0);
@@ -85,10 +87,13 @@ if ($_GET['op']==""){
 	$session['user']['reputation']-=2;
 }elseif($_GET['op']=='futter'){
 	if ($session['user']['gold']>=$futtercost) {
-        		$buff = unserialize($playermount['mountbuff']);
-        		if ($session['bufflist']['mount']['rounds'] == $buff['rounds']) {
+			// Ohne lesbare Rundenzahl kann kein Futtereffekt verglichen werden.
+			$buff = readStoredArray($playermount['mountbuff'] ?? '');
+			if (!isset($buff['rounds'])) {
+				output("Das Reittier hat gerade keinen lesbaren Futtereffekt.");
+			} else if (($session['bufflist']['mount']['rounds'] ?? 0) == $buff['rounds']) {
 			output("Dein {$playermount['mountname']} ist satt und rührt das vorgesetzte Futter nicht an. Darum gibt Merick dir dein Gold zurück.");
-		}else if ($session['bufflist']['mount']['rounds'] > $buff['rounds']*.5) {
+		}else if (($session['bufflist']['mount']['rounds'] ?? 0) > $buff['rounds']*.5) {
 			$futtercost=$futtercost/2;
 			output("Dein {$playermount['mountname']} nascht etwas von dem vorgesetzten Futter und lässt den Rest stehen. {$playermount['mountname']} ist voll regeneriert. ");
 			output("Da aber noch über die Hälfte des Futters übrig ist, gibt dir Merick 50% Preisnachlass.`nDu bezahlst nur $futtercost Gold.");

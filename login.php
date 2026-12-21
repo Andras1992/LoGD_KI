@@ -45,12 +45,13 @@ if ($HTTP_POST_VARS['name']!=""){
 						$session['petitions'] = array();
 						$session['laston']=date("Y-m-d H:i:s");
 						$session['sentnotice']=0;
-						$session['user']['dragonpoints']=unserialize($session['user']['dragonpoints']);
-						$session['user']['prefs']=unserialize($session['user']['prefs']);
-						$session['bufflist']=unserialize($session['user']['bufflist']);
+						// Beim Login koennen alte Konten leere oder unlesbare Listen enthalten.
+						$session['user']['dragonpoints']=readStoredArray($session['user']['dragonpoints'] ?? '');
+						$session['user']['prefs']=readStoredArray($session['user']['prefs'] ?? '');
+						$session['bufflist']=readStoredArray($session['user']['bufflist'] ?? '');
 						if (!is_array($session['user']['dragonpoints'])) $session['user']['dragonpoints']=array();
 						if ($session['user']['loggedin']){
-							$session['allowednavs']=unserialize($session['user']['allowednavs']);
+						$session['allowednavs']=readStoredArray($session['user']['allowednavs'] ?? '');
 							saveuser();
 							header("Location: {$session['user']['restorepage']}");
 							exit();

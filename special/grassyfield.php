@@ -14,8 +14,9 @@ output("`n`c`#Du stolperst auf eine grasbewachsene Lichtung`c");
 addnav("Zurück in den Wald","forest.php?op=return");
 if ($session['user']['specialmisc'] != "Hier gibt's nichts zu sehen.") {
     if ($session['user']['hashorse']>0){
-        $buff = unserialize($playermount['mountbuff']);
-        if ($session['bufflist']['mount']['rounds'] > $buff['rounds']*.5) {
+        // Ohne lesbare Reittierwerte gilt der Effekt als nicht aufgeladen.
+        $buff = readStoredArray($playermount['mountbuff'] ?? '');
+        if (($session['bufflist']['mount']['rounds'] ?? 0) > ($buff['rounds'] ?? 0)*.5) {
             if ($playermount['partrecharge']) {
                 output("`n`n{$playermount['partrecharge']}");
             } else {

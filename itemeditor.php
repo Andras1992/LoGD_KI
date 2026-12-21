@@ -42,7 +42,8 @@ $result = db_query_params($sql,array((int)db_unquote_legacy_input($_GET['id'])))
 	}else{
 		output("Item Editor:`n");
 		$row = db_fetch_assoc($result);
-		$row['buff']=unserialize($row['buff']);
+		// Der Editor zeigt bei unlesbaren Wirkungsdaten leere Eingabefelder.
+		$row['buff']=readStoredArray($row['buff'] ?? '');
 		itemform($row);
 	}
 }elseif ($_GET['op']=="save"){

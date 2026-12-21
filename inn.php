@@ -1150,7 +1150,9 @@ if ($HTTP_GET_VARS['op']=="" || $HTTP_GET_VARS['op']=="strolldown"){
 			}
 			break;
 		case "room":
-			$config = unserialize($session['user']['donationconfig']);
+			// Ohne gekaufte Uebernachtungen ist die Anzahl null.
+			$config = readStoredArray($session['user']['donationconfig'] ?? '');
+			$config += array('innstays'=>0);
 		  $expense = round(($session['user']['level']*(10+log($session['user']['level']))),0);
 			if ($HTTP_GET_VARS['pay']){
 				if ($_GET['coupon']==1){

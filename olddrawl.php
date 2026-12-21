@@ -27,7 +27,9 @@ require_once "common.php";
 // addcommentary(); 
 page_header("Old Drawls Tisch"); 
 
-$config = unserialize($session['user']['donationconfig']); 
+// Ohne gekaufte Minenzugaenge beginnen beide Zaehler bei null.
+$config = readStoredArray($session['user']['donationconfig'] ?? '');
+$config += array('goldmine'=>0, 'goldmineday'=>0);
 
 if ($_GET['op']=="speak"){ 
 	$zufall = e_rand(1,8); 

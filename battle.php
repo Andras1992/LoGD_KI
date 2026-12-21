@@ -35,6 +35,8 @@ function activate_buffs($tag) {
 	$result['dmgshield'] = array();
 
 	foreach ($session['bufflist'] as $key => $buff) {
+		// Ohne Aktivierungsart kann ein alter Effekt nicht eingesetzt werden.
+		if (!is_array($buff) || !isset($buff['activate']) || !is_string($buff['activate'])) continue;
 		if (isset($buff['startmsg'])) {
 			$msg = $buff['startmsg'];
 			$msg = str_replace("{badguy}", $badguy['creaturename'], $msg);
@@ -201,12 +203,18 @@ function expire_buffs() {
 	global $session, $badguy;
 	reset($session['bufflist']);
 	foreach ($session['bufflist'] as $key => $buff) {
+		// Ohne Rundenzahl kann der Effekt nicht ablaufen. Solche unvollstaendigen Effekte entfernen wir.
+		if (!is_array($buff) || !isset($buff['rounds'])) {
+			unset($session['bufflist'][$key]);
+			continue;
+		}
 		// Ein fehlendes used-Feld bedeutet, dass der Effekt in dieser Runde nicht markiert war.
-if (!empty($buff['used'])) {
+		if (!empty($buff['used'])) {
 			$session['bufflist'][$key]['used'] = 0;
 			$session['bufflist'][$key]['rounds']--;
 			if ($session['bufflist'][$key]['rounds'] <= 0) {
-				if ($buff['wearoff']) {
+			// Manche Effekte haben keinen Text beim Ablauf.
+			if (!empty($buff['wearoff'])) {
 					$msg = $buff['wearoff'];
 					$msg = str_replace("{badguy}", $badguy['creaturename'], $msg);
 					output("`)$msg`n");
@@ -231,7 +239,9 @@ if ($HTTP_GET_VARS['op']=="fight"){
 		$spellItemId = (int)db_unquote_legacy_input($_GET['itemid']);
 		$resultz=db_query_params("SELECT * FROM items WHERE id=?", array($spellItemId)) or die(db_error(LINK));
 		$zauber = db_fetch_assoc($resultz);
-		$spellbuff=unserialize($zauber['buff']);
+		// Fehlende oder kaputte Zauber werden nicht verbraucht.
+		$spellbuff=readStoredArray($zauber['buff'] ?? '');
+		if (isset($zauber['id'], $spellbuff['name']) && (int)$zauber['value2'] >= 0) {
 		$session['bufflist'][$spellbuff['name']]=$spellbuff;
 		$zauber['gold']=round($zauber['gold']*($zauber['value1']/($zauber['value2']+1)));
 		$zauber['gems']=round($zauber['gems']*($zauber['value1']/($zauber['value2']+1)));
@@ -242,6 +252,7 @@ if ($HTTP_GET_VARS['op']=="fight"){
 		}else{
 			// Zauberwerte und Gegenstandsnummer werden getrennt als Daten an die Datenbank uebergeben.
 			db_query_params("UPDATE items SET value1=?, gems=?, gold=? WHERE id=?", array((int)$zauber['value1'], (int)$zauber['gems'], (int)$zauber['gold'], $spellItemId));
+		}
 		}
 	}
 // end spells
@@ -737,7 +748,8 @@ if ($victory || $defeat){
 	if (isset($session['bufflist']['weather'])) unset($session['bufflist']['weather']);
 	if (isset($session['bufflist']['heimvorteil'])) unset($session['bufflist']['heimvorteil']);
 	if (!is_array($session['bufflist']) || count($session['bufflist']) <= 0) {
-		$session['bufflist'] = unserialize($session['user']['buffbackup']);
+		// Ohne lesbare Sicherung gibt es keine Effekte wiederherzustellen.
+		$session['bufflist'] = readStoredArray($session['user']['buffbackup'] ?? '');
 		if (is_array($session['bufflist'])) {
 			if (count($session['bufflist'])>0 && $badguy['pvp'])
 				output("`&Die Götter gewähren dir wieder alle deine speziellen Fähigkeiten.`n`n");

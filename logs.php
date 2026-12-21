@@ -21,7 +21,7 @@ page_header("Logs und Mail");
 
 if ($_GET['op']=="mail"){
 	if ($_GET['in']){
-		$ppp=25; // Player Per Page to display
+		$ppp=25; // Ein Eintragssatz pro Seite.
 		// Ohne Seitenzahl beginnt die Mail-Liste auf Seite 0.
 		if (empty($_GET['limit'])){
 			$page=0;
@@ -30,7 +30,7 @@ if ($_GET['op']=="mail"){
 			addnav("Vorherige Seite","logs.php?op=mail&in=$_GET[in]&limit=".($page-1)."");
 		}
 		$limit="".($page*$ppp).",".($ppp+1);
-		output("`qYe Olde Mail (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).") -- Alle Mails: Inbox $_GET[in] `0`n`n");
+		output("`qYe Olde Mail (".((int)($_GET['limit'] ?? 0)*$ppp)."-".((int)($_GET['limit'] ?? 0)*$ppp+$ppp).") -- Alle Mails: Inbox $_GET[in] `0`n`n");
 		// Die Postfach-ID wird als Zahl gebunden; der Seitenbereich wird vorher numerisch berechnet.
 		$sql = "SELECT mail.*,accounts.login AS absender FROM mail LEFT JOIN accounts ON accounts.acctid=mail.msgfrom WHERE msgto=? ORDER BY sent DESC LIMIT $limit";
 		$result = db_query_params($sql, array((int)db_unquote_legacy_input($_GET['in']))) or die(db_error(LINK));
@@ -44,7 +44,7 @@ if ($_GET['op']=="mail"){
 		output("</table>",true);
 		addnav("Zurück","logs.php?op=mail");
 	}else if ($_GET['out']){
-		$ppp=25; // Player Per Page to display
+		$ppp=25; // Ein Eintragssatz pro Seite.
 		if (!$_GET['limit']){
 			$page=0;
 		}else{
@@ -52,7 +52,7 @@ if ($_GET['op']=="mail"){
 			addnav("Vorherige Seite","logs.php?op=mail&out=$_GET[in]&limit=".($page-1)."");
 		}
 		$limit="".($page*$ppp).",".($ppp+1);
-		output("`qYe Olde Mail (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).") -- Alle Mails: Outbox $_GET[out] `0`n`n");
+		output("`qYe Olde Mail (".((int)($_GET['limit'] ?? 0)*$ppp)."-".((int)($_GET['limit'] ?? 0)*$ppp+$ppp).") -- Alle Mails: Outbox $_GET[out] `0`n`n");
 		// Die Konto-ID der gesendeten Nachrichten bleibt ein gebundener Zahlenwert.
 		$sql = "SELECT mail.*,accounts.login AS empfaenger FROM mail LEFT JOIN accounts ON accounts.acctid=mail.msgto WHERE msgfrom=? ORDER BY sent DESC LIMIT $limit";
 		$result = db_query_params($sql, array((int)db_unquote_legacy_input($_GET['out']))) or die(db_error(LINK));
@@ -68,7 +68,7 @@ if ($_GET['op']=="mail"){
 	}else{
 		if (!$_GET['subop']) $_GET['subop']="system";
 		$sort="sent";
-		$ppp=25; // Player Per Page to display
+		$ppp=25; // Ein Eintragssatz pro Seite.
 		// Ohne Seitenzahl beginnt die Mail-Liste auf Seite 0.
 		if (empty($_GET['limit'])){
 			$page=0;
@@ -107,7 +107,7 @@ if ($_GET['op']=="mail"){
 }else if ($_GET['op']=="faillog"){
 	if ($_GET['id']){
 			$sort="date";
-		$ppp=25; // Player Per Page to display
+		$ppp=25; // Ein Eintragssatz pro Seite.
 		if (!$_GET['limit']){
 			$page=0;
 		}else{
@@ -122,7 +122,7 @@ if ($_GET['op']=="mail"){
 		$sort = in_array($sort, array("date","ip"), true) ? $sort : "date";
 		$sql = "SELECT * FROM faillog WHERE acctid=? ORDER BY $sort DESC LIMIT $limit";
 		$result = db_query_params($sql, array((int)db_unquote_legacy_input($_GET['id']))) or die(db_error(LINK));
-		output("Fehlgeschlagene Logins (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).") für ID $_GET[id]`n`n");
+		output("Fehlgeschlagene Logins (".((int)($_GET['limit'] ?? 0)*$ppp)."-".((int)($_GET['limit'] ?? 0)*$ppp+$ppp).") für ID $_GET[id]`n`n");
 		if (db_num_rows($result)>$ppp) addnav("Nächste Seite","logs.php?op=faillog&id=$_GET[id]&limit=".($page+1)."&order=$sort&pw=$_GET[pw]");
 		output("<table align='center'><tr><td>`b<a href='logs.php?op=faillog&id=$_GET[id]&limit=$page&order=date'>Datum</a>`b</td><td>`b<a href='logs.php?op=faillog&id=$_GET[id]&limit=$page&order=ip'>IP</a>`b</td>".($_GET['pw']?"<td>`bfalsches PW`b</td>":"")."</tr>",true);
 		addnav("","logs.php?op=faillog&id=$_GET[id]&limit=$page&order=date");
@@ -137,7 +137,7 @@ if ($_GET['op']=="mail"){
 		if ($session['user']['superuser']>=3) addnav("PWs ".($_GET['pw']?"ausblenden":"einblenden")."","logs.php?op=faillog&id=$_GET[id]".($_GET['pw']?"":"&pw=true")."&order=$_GET[order]&limit=$_GET[limit]");
 		if ($_GET['pw'] && $i>=3) output("`n`iDie Anzeige der falsch eingegebenen Passwörter dient dazu, um festzustellen, wo Passwörter geraten werden und wo nur ein Tippfehler vorliegt.`i");
 	}else if ($_GET['ip']){
-		$ppp=25; // Player Per Page to display
+		$ppp=25; // Ein Eintragssatz pro Seite.
 		if (!$_GET['limit']){
 			$page=0;
 		}else{
@@ -149,7 +149,7 @@ if ($_GET['op']=="mail"){
 		// Die IP-Adresse ist Text und wird als Parameter sicher gebunden.
 		$sql = "SELECT faillog.*,accounts.name AS absender FROM faillog LEFT JOIN accounts ON accounts.acctid=faillog.acctid WHERE ip=? ORDER BY date DESC LIMIT $limit";
 		$result = db_query_params($sql, array(db_unquote_legacy_input($_GET['ip']))) or die(db_error(LINK));
-		output("Fehlgeschlagene Logins (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).") von IP $_GET[ip]`n`n");
+		output("Fehlgeschlagene Logins (".((int)($_GET['limit'] ?? 0)*$ppp)."-".((int)($_GET['limit'] ?? 0)*$ppp+$ppp).") von IP $_GET[ip]`n`n");
 		if (db_num_rows($result)>$ppp) addnav("Nächste Seite","logs.php?op=faillog&ip=$_GET[ip]&limit=".($page+1)."&pw=$_GET[pw]");
 		output("<table align='center'><tr><td>`bDatum`b</td><td>`bName`b</td>".($_GET['pw']?"<td>`bfalsches PW`b</td>":"")."</tr>",true);
 		for ($i=0;$i<db_num_rows($result);$i++){
@@ -162,8 +162,8 @@ if ($_GET['op']=="mail"){
 		if ($session['user']['superuser']>=3) addnav("PWs ".($_GET['pw']?"ausblenden":"einblenden")."","logs.php?op=faillog&ip=$_GET[ip]".($_GET['pw']?"":"&pw=true")."&order=$_GET[order]&limit=$_GET[limit]");
 		if ($_GET['pw'] && $i>=3) output("`n`iDie Anzeige der falsch eingegebenen Passwörter dient dazu, um festzustellen, wo Passwörter geraten werden und wo nur ein Tippfehler vorliegt.`i");
 	}else{
-		$ppp=25; // Player Per Page to display
-		output("Fehlgeschlagene Logins (".($_GET['limit']*$ppp)."-".($_GET['limit']*$ppp+$ppp).")`n`iSpielername oder IP anklicken, um alle Fehlversuche anzuzeigen.`i`n`n");
+		$ppp=25; // Ein Eintragssatz pro Seite.
+		output("Fehlgeschlagene Logins (".((int)($_GET['limit'] ?? 0)*$ppp)."-".((int)($_GET['limit'] ?? 0)*$ppp+$ppp).")`n`iSpielername oder IP anklicken, um alle Fehlversuche anzuzeigen.`i`n`n");
 		if (!$_GET['limit']){
 			$page=0;
 		}else{

@@ -48,9 +48,11 @@ $sql = "SELECT count(acctid) AS count FROM accounts";
 $result = db_query($sql);
 $row = db_fetch_assoc($result);
 $page=0;
+// Ohne Sortierauswahl bleibt der Parameter leer und die Standardreihenfolge gilt.
+$pageSort = (isset($_GET['sort']) && is_string($_GET['sort'])) ? $_GET['sort'] : '';
 while ($row['count']>0){
 	$page++;
-	addnav("$page Seite $page","user.php?page=".($page-1)."&sort=$_GET[sort]");
+	addnav("$page Seite $page","user.php?page=".($page-1)."&sort=".rawurlencode($pageSort));
 	$row['count']-=100;
 }
 

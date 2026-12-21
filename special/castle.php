@@ -9,19 +9,23 @@
 checkday();
 page_header("Die Burg"); 
 $runden=$session['user']['turns'];
-$castleoptions = unserialize($session['user']['specialmisc']);
+// Die Burg braucht eine Liste; alte leere Spielstaende haben noch keine Burgwerte.
+$castleoptions = readStoredArray($session['user']['specialmisc'] ?? '');
 if (!is_array($castleoptions)) {
 	init_castlearray();
 }
 else {
-	if ($castleoptions['castleinit'] != 1) {
+	if (empty($castleoptions['castleinit'])) {
 		init_castlearray();
 	}
 }
+$castleoptions += array('beautyshop_uses'=>0, 'well_uses'=>0, 'castleinit'=>1);
 $session['user']['specialmisc'] = serialize($castleoptions);
 
 
 function init_castlearray(){
+	// Die Funktion fuellt die Burgwerte der aufrufenden Seite.
+	global $castleoptions;
 	$castleoptions = array();
 	$castleoptions['beautyshop_uses'] = 0;
 	$castleoptions['well_uses'] = 0;
@@ -336,7 +340,7 @@ if ($HTTP_GET_VARS['op']=="enter"){
 }elseif ($HTTP_GET_VARS['op']=="well"){ 
 	$session['user']['specialinc']="castle.php"; 
 	output("`#Auf einer Seite des Burgplatzes befindet sich ein Wunschbrunnen. Du läufst hin und schaust hinunter. Ein Schild davor behauptet: `^'Wirf einen Edelstein hinein und wünsch dir was...'"); 
-	$castleoptions = unserialize($session['user']['specialmisc']);
+	// Die bereits geladenen Burgwerte enthalten auch die Standardzaehler.
 	if ($session['user']['gems'] < 1 && (e_rand(1,10) != 7 || $castleoptions['well_uses']>=1)){ 
 		output("`n`n`%Da du keinen Edelstein hast, hat sich die Sache für dich erledigt..."); 
 	}else{ 
@@ -441,7 +445,7 @@ if ($HTTP_GET_VARS['op']=="enter"){
 	castlenav("return", $runden); 
 }elseif ($HTTP_GET_VARS['op']=="maske"){
 	$session['user']['specialinc']="castle.php"; 
-	$castleoptions = unserialize($session['user']['specialmisc']);
+	// Die bereits geladenen Burgwerte enthalten auch die Standardzaehler.
 	if ($session['user']['gems']>=1 && $castleoptions['beautyshop_uses']<3){ 
 		$session['user']['gems']-=1; 
 		//debuglog("spent 1 gem for charm in castle"); 
@@ -467,7 +471,7 @@ if ($HTTP_GET_VARS['op']=="enter"){
 		$session['user']['charm']-=$amt;
 		if ($session['user']['charm']<0) $session['user']['charm']=0;
 		$session['user']['experience']+=$exp;
-		$castleoptions = unserialize($session['user']['specialmisc']); 
+		// Die bereits geladenen Burgwerte enthalten auch die Standardzaehler.
 		if ($castleoptions['beautyshop_uses']>0) $castleoptions['beautyshop_uses']-=1;
 		$session['user']['specialmisc'] = serialize($castleoptions);
 		output("`3Kala nimmt dein Gold und reibt dein Gesicht mit einer übel riechenden Pampe ein. Nach einer Weile wäscht sie dir das Zeug mit Wasser ab - und gibt dir das Wasser mit der Pampe zu trinken!");

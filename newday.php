@@ -238,14 +238,15 @@ if (count($session['user']['dragonpoints'])<$session['user']['dragonkills'] && $
 
 		//clear all standard buffs
 		// Gespeicherte Dauer-Effekte muessen eine Liste sein; kaputte Daten ergeben eine leere Liste.
-		$tempbuf = @unserialize($session['user']['bufflist']);
+		$tempbuf = readStoredArray($session['user']['bufflist'] ?? '');
 		if (!is_array($tempbuf)) $tempbuf = array();
 		$session['user']['bufflist']="";
 		$session['bufflist']=array();
 		foreach ($tempbuf as $key => $val) {
-			if ($val['survivenewday']==1){
+			// Nur vollstaendige Effekte mit Tagesmarkierung bleiben erhalten.
+			if (is_array($val) && !empty($val['survivenewday'])){
 				$session['bufflist'][$key]=$val;
-				output("{$val['newdaymessage']}`n");
+				if (!empty($val['newdaymessage'])) output("{$val['newdaymessage']}`n");
 			}
 		}
 
@@ -257,7 +258,8 @@ if (count($session['user']['dragonpoints'])<$session['user']['dragonkills'] && $
 			}
 		}
 		if ($session['user']['hashorse']){
-			$session['bufflist']['mount']=unserialize($playermount['mountbuff']);
+			$mountBuff=readStoredArray($playermount['mountbuff'] ?? '');
+			if ($mountBuff) $session['bufflist']['mount']=$mountBuff;
 		}
 		if ($dkff>0) output("`n`2Du erhöhst deine Waldkämpfe um `^$dkff`2 durch verteilte Drachenpunkte!"); 
 		$r1 = e_rand(-1,1);

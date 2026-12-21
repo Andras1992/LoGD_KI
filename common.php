@@ -18,6 +18,15 @@ $pagestarttime = getmicrotime();
 $nestedtags=array();
 $output="";
 
+// Alte Spielstaende enthalten manchmal leere oder beschaedigte Listen.
+// Nur Arrays laden; bei unlesbaren Daten bekommt der Aufrufer eine leere Liste.
+function readStoredArray($value) {
+	if (is_array($value)) return $value;
+	if (!is_string($value) || $value === '') return array();
+	$decoded = @unserialize($value, array('allowed_classes' => false));
+	return is_array($decoded) ? $decoded : array();
+}
+
 function pvpwarning($dokill=false) {
 	global $session;
 	$days = getsetting("pvpimmunity", 5);
@@ -74,8 +83,9 @@ function systemmail($to,$subject,$body,$from=0,$noemail=false){
 	$result=db_query_params($sql,array((int)$to));
 	$row=db_fetch_assoc($result);
 	db_free_result($result);
-	$prefs=unserialize($row['prefs']);
-	if($prefs['dirtyemail']){
+	// Ein geloeschtes Konto oder fehlende Einstellungen haben keine Mailoptionen.
+	$prefs=readStoredArray($row['prefs'] ?? '');
+	if(!empty($prefs['dirtyemail'])){
 		//output("Not cleaning: $prefs[dirtyemail]");
 	}else{
 		//output("Cleaning: $prefs[dirtyemail]");
@@ -86,12 +96,12 @@ function systemmail($to,$subject,$body,$from=0,$noemail=false){
 	$sql="INSERT INTO mail (msgfrom,msgto,subject,body,sent) VALUES (?,?,?,?,NOW())";
 	db_query_params($sql,array((int)$from,(int)$to,$subject,$body));
 	$email=false;
-	if($prefs['emailonmail'] && $from>0){
+	if(!empty($prefs['emailonmail']) && $from>0){
 		$email=true;
-	}elseif($prefs['emailonmail'] && $from==0 && $prefs['systemmail']){
+	}elseif(!empty($prefs['emailonmail']) && $from==0 && !empty($prefs['systemmail'])){
 		$email=true;
 	}
-	if(!is_email($row['emailaddress'])) $email=false;
+	if(empty($row['emailaddress']) || !is_email($row['emailaddress'])) $email=false;
 	if($email && !$noemail){
 		// Auch die Absender-ID wird sicher als Zahl gebunden.
 		$sql="SELECT name FROM accounts WHERE acctid=?";
@@ -151,7 +161,7 @@ function isnewday($level){
 function forest($noshowmessage=false) {
 	global $session,$playermount;
   // Zusatzoptionen koennen in alten Konten fehlen oder unlesbar gespeichert sein.
-  $conf = @unserialize($session['user']['donationconfig']);
+  $conf = readStoredArray($session['user']['donationconfig'] ?? '');
   if (!is_array($conf)) $conf = array();
   // Fehlende Extras erhalten harmlose Startwerte, damit der Wald trotzdem angezeigt wird.
   $conf += array('healer'=>0, 'castle'=>0, 'goldmine'=>0);
@@ -1895,16 +1905,19 @@ if ($session['loggedin']){
 	if (db_num_rows($result)==1){
 		$session['user']=db_fetch_assoc($result);
 		$session['output']=$session['user']['output'];
-		$session['user']['dragonpoints']=unserialize($session['user']['dragonpoints']);
-		$session['user']['prefs']=@unserialize($session['user']['prefs']);
+		// Beim Laden nur gueltige Listen uebernehmen, damit alte Konten weiter funktionieren.
+		$session['user']['dragonpoints']=readStoredArray($session['user']['dragonpoints'] ?? '');
+		$session['user']['prefs']=readStoredArray($session['user']['prefs'] ?? '');
 		// Falsche oder alte Einstellungsdaten werden als leere Liste behandelt.
 		if (!is_array($session['user']['prefs'])) $session['user']['prefs']=array();
 		if (!is_array($session['user']['dragonpoints'])) $session['user']['dragonpoints']=array();
-		if (is_array(unserialize($session['user']['allowednavs']))){
-			$session['allowednavs']=unserialize($session['user']['allowednavs']);
+		$storedNavs = $session['user']['allowednavs'] ?? '';
+		$decodedNavs = is_string($storedNavs) ? @unserialize($storedNavs, array('allowed_classes' => false)) : $storedNavs;
+		if (is_array($decodedNavs)){
+			$session['allowednavs']=$decodedNavs;
 		}else{
 			//depreciated, left only for legacy support.
-			$session['allowednavs']=createarray($session['user']['allowednavs']);
+			$session['allowednavs']=is_string($storedNavs) ? createarray($storedNavs) : array();
 		}
 		if (!$session['user']['loggedin'] || (0 && (date("U") - strtotime($session['user']['laston'])) > getsetting("LOGINTIMEOUT",900)) ){
 			$session=array();
@@ -1951,7 +1964,8 @@ if ($session['user']['hitpoints']>0){
 	$session['user']['alive']=false;
 }
 
-$session['bufflist']=unserialize($session['user']['bufflist']);
+// Fehlen gespeicherte Effekte, beginnt die Effektliste leer.
+$session['bufflist']=readStoredArray($session['user']['bufflist'] ?? '');
 if (!is_array($session['bufflist'])) $session['bufflist']=array();
 $session['user']['lastip']=$REMOTE_ADDR;
 if (strlen($_COOKIE['lgi'])<32){

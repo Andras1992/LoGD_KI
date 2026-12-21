@@ -24,7 +24,9 @@ if ($hashorse) {
 
 if ($HTTP_GET_VARS['op']==""){ 
 	$session['user']['specialinc']="goldmine.php"; 
-	$config = unserialize($session['user']['donationconfig']);
+	// Ein Konto ohne gekaufte Zugaenge hat noch keinen Minenzaehler.
+	$config = readStoredArray($session['user']['donationconfig'] ?? '');
+	$config += array('goldmine'=>0);
 	output("`2In den tiefen des Waldes hast du eine alte verlassene Mine gefunden. Es liegt sogar noch Goldgräberausrüstung in der Nähe herum.`n`n");
 	output("`^Als du dich etwas umsiehst, bemerkst du, dass das hier eine Menge Arbeit wäre. So viel, dass du auf jeden Fall einen Waldkampf verlieren wirst, wenn du dein Glück versuchen willst.`n`n");
 	output("`^Ausserdem stellst du fest, dass durchaus die Gefahr von gelegentlichen Einstürzen in der Mine besteht.`n`n");

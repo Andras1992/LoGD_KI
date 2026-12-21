@@ -15,7 +15,10 @@ addnav("Zurück zum Dorf","village.php");
 if ($_GET['op']!="points") addnav("Punkte","lodge.php?op=points");
 if ($_GET['op']=="points") addnav("Empfehlungen","referral.php"); 
 
-$config = unserialize($session['user']['donationconfig']);
+// Fehlende oder alte Kontoeinstellungen ergeben eine leere Liste.
+$config = readStoredArray($session['user']['donationconfig'] ?? '');
+// Nicht gekaufte Zusatzoptionen beginnen bei null.
+$config += array('namechange'=>0, 'healer'=>0, 'castle'=>0, 'innstays'=>0, 'goldmine'=>0, 'goldmineday'=>0);
 if (!is_array($config)) $config = array();
 if (!isset($config['forestfights']) || !is_array($config['forestfights'])) $config['forestfights'] = array(); 
 $pointsavailable=$session['user']['donation']-$session['user']['donationspent']; 

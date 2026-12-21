@@ -170,7 +170,9 @@ function arenanav($row){ // Navigation during fight
 	if (db_num_rows($resultz)>0) addnav("Zauber");
 	for ($i=0;$i<db_num_rows($resultz);$i++){
 		$rowz = db_fetch_assoc($resultz);
-		$spellbuff=unserialize($rowz['buff']);
+		// Unlesbare Zauber koennen nicht ausgewaehlt werden.
+		$spellbuff=readStoredArray($rowz['buff'] ?? '');
+		if (!isset($spellbuff['name'])) continue;
 		addnav("$spellbuff[name] (".$rowz['value1']."x)","pvparena.php?op=fight&skill=zauber&itemid=$rowz[id]");
 	}
 // end spells	
@@ -539,15 +541,18 @@ $result = db_query_params($sql,array((int)db_unquote_legacy_input($_GET['id'])))
 	}
 	stats($row);
 	$adjustment=1;
-	$goodguy['bufflist']=unserialize($goodguy['bufflist']);
-	$badguy['bufflist']=unserialize($badguy['bufflist']);
+	// Leere oder beschaedigte Effektlisten werden als leere Listen geladen.
+	$goodguy['bufflist']=readStoredArray($goodguy['bufflist'] ?? '');
+	$badguy['bufflist']=readStoredArray($badguy['bufflist'] ?? '');
 // spells
 	if ($HTTP_GET_VARS['skill']=="zauber"){
 		// Die Gegenstandsnummer wird als Zahl gebunden, damit URL-Inhalte kein SQL veraendern koennen.
 		$itemid = (int)db_unquote_legacy_input($_GET['itemid']);
 		$resultz=db_query_params("SELECT * FROM items WHERE id=?", array($itemid)) or die(db_error(LINK));
 		$zauber = db_fetch_assoc($resultz);
-		$spellbuff=unserialize($zauber['buff']);
+		// Ein unlesbarer Zauber darf keinen Effekt ausloesen oder verbraucht werden.
+		$spellbuff=readStoredArray($zauber['buff'] ?? '');
+		if (isset($zauber['id'], $spellbuff['name']) && (int)$zauber['value2'] >= 0) {
 		$goodguy['bufflist'][$spellbuff['name']]=$spellbuff;
 		$zauber['gold']=round($zauber['gold']*($zauber['value1']/($zauber['value2']+1)));
 		$zauber['gems']=round($zauber['gems']*($zauber['value1']/($zauber['value2']+1)));
@@ -558,6 +563,7 @@ db_query_params("DELETE FROM items WHERE id=?", array($itemid));
 		}else{
 			// Zauberwerte und Gegenstandsnummer werden als Datenwerte gebunden.
 db_query_params("UPDATE items SET value1=?, gems=?, gold=? WHERE id=?", array((int)$zauber['value1'], (int)$zauber['gems'], (int)$zauber['gold'], $itemid));
+		}
 		}
 	}
 // end spells
